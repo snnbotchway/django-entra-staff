@@ -9,21 +9,21 @@ from allauth.socialaccount.models import SocialAccount, SocialApp, SocialToken
 from django.contrib import admin
 
 MODELS = (EmailAddress, EmailConfirmation, SocialToken, SocialApp, SocialAccount, Authenticator)
-HIDDEN_MODELS = {EmailAddress, EmailConfirmation, SocialToken}
-KEPT_MODELS = {SocialApp, SocialAccount, Authenticator}
+HIDDEN_MODELS = {EmailAddress, EmailConfirmation, SocialToken, SocialAccount, Authenticator}
+KEPT_MODELS = {SocialApp}
 
 
-def label(model):
+def model_label(model):
     return model._meta.label
 
 
 def assert_allauth_admin_visibility(visibility):
-    assert all(not visibility[label(model)] for model in HIDDEN_MODELS)
-    assert all(visibility[label(model)] for model in KEPT_MODELS)
+    assert all(not visibility[model_label(model)] for model in HIDDEN_MODELS)
+    assert all(visibility[model_label(model)] for model in KEPT_MODELS)
 
 
 def test_only_the_useful_allauth_models_are_registered_with_the_default_admin():
-    visibility = {label(model): admin.site.is_registered(model) for model in MODELS}
+    visibility = {model_label(model): admin.site.is_registered(model) for model in MODELS}
 
     assert_allauth_admin_visibility(visibility)
 

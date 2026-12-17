@@ -2,7 +2,7 @@ from .settings import *  # noqa: F403
 
 INSTALLED_APPS = [
     "django_entra_staff",
-    "django.contrib.admin",
+    "django.contrib.admin.apps.AdminConfig",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",

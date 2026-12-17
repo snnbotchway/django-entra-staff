@@ -1,8 +1,7 @@
 from contextlib import suppress
 from functools import wraps
 
-from django.apps import AppConfig
-from django.conf import settings
+from django.apps import AppConfig, apps
 from django.core.exceptions import PermissionDenied
 from django.db.models.signals import post_migrate
 from django.shortcuts import redirect
@@ -21,9 +20,12 @@ class EntraStaffConfig(AppConfig):
             sync_access_groups, sender=self, dispatch_uid="entra_staff.sync_access_groups"
         )
 
-        if "django.contrib.admin" in settings.INSTALLED_APPS:
+        if apps.is_installed("django.contrib.admin"):
             from django.contrib import admin
 
+            # The admin sign-in goes through the same allauth flows as the App
+            # (Microsoft sign-in, or password plus two-step verification), so the
+            # admin is not a weaker way in.
             admin.site.login = secure_admin_site_login(admin.site)
             admin.site.password_change = refuse_for_microsoft_linked(admin.site.password_change)
             hide_allauth_admin_models()
@@ -31,10 +33,11 @@ class EntraStaffConfig(AppConfig):
 
 def hide_allauth_admin_models():
     from allauth.account.models import EmailAddress, EmailConfirmation
-    from allauth.socialaccount.models import SocialToken
+    from allauth.mfa.models import Authenticator
+    from allauth.socialaccount.models import SocialAccount, SocialToken
     from django.contrib import admin
 
-    hidden = (EmailAddress, EmailConfirmation, SocialToken)
+    hidden = (EmailAddress, EmailConfirmation, SocialToken, SocialAccount, Authenticator)
     _unregister(admin.site, hidden)
     if getattr(admin, "_entra_staff_autodiscover_wrapped", False):
         return
