@@ -1,3 +1,4 @@
+from contextlib import suppress
 from functools import wraps
 
 from django.apps import AppConfig
@@ -23,11 +24,37 @@ class EntraStaffConfig(AppConfig):
         if "django.contrib.admin" in settings.INSTALLED_APPS:
             from django.contrib import admin
 
-            # The admin sign-in goes through the same allauth flows as the App
-            # (Microsoft sign-in, or password plus two-step verification), so the
-            # admin is not a weaker way in.
             admin.site.login = secure_admin_site_login(admin.site)
             admin.site.password_change = refuse_for_microsoft_linked(admin.site.password_change)
+            hide_allauth_admin_models()
+
+
+def hide_allauth_admin_models():
+    from allauth.account.models import EmailAddress, EmailConfirmation
+    from allauth.socialaccount.models import SocialToken
+    from django.contrib import admin
+
+    hidden = (EmailAddress, EmailConfirmation, SocialToken)
+    _unregister(admin.site, hidden)
+    if getattr(admin, "_entra_staff_autodiscover_wrapped", False):
+        return
+    autodiscover = admin.autodiscover
+
+    @wraps(autodiscover)
+    def autodiscover_without_hidden_allauth_models():
+        autodiscover()
+        _unregister(admin.site, hidden)
+
+    admin.autodiscover = autodiscover_without_hidden_allauth_models
+    admin._entra_staff_autodiscover_wrapped = True
+
+
+def _unregister(site, models):
+    from django.contrib.admin.exceptions import NotRegistered
+
+    for model in models:
+        with suppress(NotRegistered):
+            site.unregister(model)
 
 
 def secure_admin_site_login(site):

@@ -53,7 +53,11 @@ select = ["E", "F", "I", "B", "UP", "DJ"]
 # admin options, Meta, settings), so those are listed in vulture_whitelist.py
 # or ignored here by the pattern that makes them framework code.
 paths = ["src", "tests", "vulture_whitelist.py"]
-exclude = ["tests/testapp/migrations/", "tests/testapp/settings.py"]
+exclude = [
+    "tests/testapp/migrations/",
+    "tests/testapp/settings.py",
+    "tests/testapp/settings_entra_before_admin.py",
+]
 ignore_decorators = ["@admin.display", "@admin.action", "@pytest.fixture", "@register"]
 # Django signal receivers take `sender`; system checks take `app_configs`.
 ignore_names = ["sender", "app_configs", "pytestmark", "Meta"]
