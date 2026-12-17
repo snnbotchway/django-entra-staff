@@ -194,6 +194,8 @@ There is no password anywhere on it (ADR 0002): no password field, no change-pas
 - **Django admin access** and **superuser status** are the User's own `is_staff` and `is_superuser`, set only here and never by Access groups.
 - **Actions** block or unblock the selected Users, set a Temporary password, clear two-step verification, and remove a Microsoft link, next to Django's delete.
 
+The default admin site hides allauth's **Email addresses**, **Email confirmations** and **Social application tokens**. The email rows are allauth internals behind the package's guarded email flow, so changing them there would bypass the User email rules; the tokens are part of the Microsoft sign-in handshake and the package never reads stored tokens. It keeps **Social applications** because a `SocialApp` row is a documented way to configure Microsoft sign-in, **Social accounts** because that row is the Microsoft link, and **Authenticators** because those rows are the User's two-step verification methods.
+
 Subclass `UserAdmin` to add columns or fields. Override the Temporary password form with a template at `django_entra_staff/set_temporary_password.html`.
 
 The admin sign-in page is replaced on the default `admin.site`: it sends people to `LOGIN_URL`, so the admin opens only after Microsoft sign-in or password plus two-step verification, and a signed-in User goes to the admin index, never to Django's login form. An App with its own `AdminSite` must replace its `login` the same way, before `my_site.urls` is included (the URLs keep the view they were built with):
