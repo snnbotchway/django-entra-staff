@@ -17,15 +17,15 @@ def model_label(model):
     return model._meta.label
 
 
-def assert_allauth_admin_visibility(visibility):
-    assert all(not visibility[model_label(model)] for model in HIDDEN_MODELS)
-    assert all(visibility[model_label(model)] for model in KEPT_MODELS)
+def assert_allauth_admin_registration(registration):
+    assert all(not registration[model_label(model)] for model in HIDDEN_MODELS)
+    assert all(registration[model_label(model)] for model in KEPT_MODELS)
 
 
 def test_only_the_useful_allauth_models_are_registered_with_the_default_admin():
-    visibility = {model_label(model): admin.site.is_registered(model) for model in MODELS}
+    registration = {model_label(model): admin.site.is_registered(model) for model in MODELS}
 
-    assert_allauth_admin_visibility(visibility)
+    assert_allauth_admin_registration(registration)
 
 
 def test_the_admin_is_the_same_when_the_package_comes_before_django_admin():
@@ -33,13 +33,11 @@ def test_the_admin_is_the_same_when_the_package_comes_before_django_admin():
 import django
 
 django.setup()
-from allauth.account.models import EmailAddress, EmailConfirmation
-from allauth.mfa.models import Authenticator
-from allauth.socialaccount.models import SocialAccount, SocialApp, SocialToken
 from django.contrib import admin
 
-models = (EmailAddress, EmailConfirmation, SocialToken, SocialApp, SocialAccount, Authenticator)
-for model in models:
+from tests.test_admin_allauth import MODELS
+
+for model in MODELS:
     print(f"{model._meta.label}={admin.site.is_registered(model)}")
 """
     env = {
@@ -57,8 +55,8 @@ for model in models:
     )
 
     assert result.returncode == 0, result.stderr
-    visibility = dict(
+    registration = dict(
         (name, registered == "True")
         for name, registered in (line.split("=") for line in result.stdout.splitlines())
     )
-    assert_allauth_admin_visibility(visibility)
+    assert_allauth_admin_registration(registration)
