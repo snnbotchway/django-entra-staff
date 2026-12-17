@@ -23,9 +23,6 @@ class EntraStaffConfig(AppConfig):
         if apps.is_installed("django.contrib.admin"):
             from django.contrib import admin
 
-            # The admin sign-in goes through the same allauth flows as the App
-            # (Microsoft sign-in, or password plus two-step verification), so the
-            # admin is not a weaker way in.
             admin.site.login = secure_admin_site_login(admin.site)
             admin.site.password_change = refuse_for_microsoft_linked(admin.site.password_change)
             hide_allauth_admin_models()
